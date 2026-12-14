@@ -3,547 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Afspraakhulp</title>
-<meta name="description" content="Demo van Afspraakhulp: online afspraken en automatische herinneringen voor kleine kappers en barbershops.">
+<title>Afspraakhulp · Online afspraken en herinneringen voor kappers en barbershops</title>
+<meta name="description" content="Afspraakhulp is een eenvoudige online agenda voor kleine kappers en barbershops. Klanten boeken zelf, krijgen automatisch een herinnering en verzetten of annuleren zonder te bellen. € 19 per maand, 7 dagen gratis.">
+<script>
+/* Oude persoonlijke demolinks (?s=...) doorsturen naar de demo */
+if(location.search.indexOf('s=')>-1){location.replace('demo.html'+location.search+location.hash)}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f5f6f8; --surface:#ffffff; --ink:#131a26; --muted:#677084; --line:#e2e6ec;
-  --brand:#1d4ed8; --brand-ink:#ffffff; --brand-soft:#e9effd;
-  --ok:#17794d; --ok-soft:#e2f4ea; --warn:#b4470b; --warn-soft:#fcefdc;
-  --font:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif; --r:8px;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1218; --surface:#161b23; --ink:#eef1f6; --muted:#97a1b3; --line:#283040;
-    --brand:#7aa2ff; --brand-ink:#0a1228; --brand-soft:#1a2644;
-    --ok:#52c98d; --ok-soft:#12291e; --warn:#f3a45e; --warn-soft:#33210f; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0e1218; --surface:#161b23; --ink:#eef1f6; --muted:#97a1b3; --line:#283040;
-  --brand:#7aa2ff; --brand-ink:#0a1228; --brand-soft:#1a2644;
-  --ok:#52c98d; --ok-soft:#12291e; --warn:#f3a45e; --warn-soft:#33210f; color-scheme:dark;
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#f5f6f8;--surface:#fff;--ink:#131a26;--muted:#5d6678;--line:#e2e6ec;--brand:#1d4ed8;--brand-2:#2f63f0;--brand-soft:#e9effd;--dark:#0c1322;--ok:#17794d;--r:10px;--font:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55}
 h1,h2,h3,p{margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:var(--brand)}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-[hidden]{display:none!important}
-.num{font-variant-numeric:tabular-nums}
-.bar{background:#0c1322;color:#fff;position:sticky;top:0;z-index:20}
-.bar-in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.01em}
-.logo i{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#2f63f0}
-.logo i svg{width:15px;height:15px}
-.logo em{font-style:normal;font-weight:500;font-size:12px;color:#9fb0cf;border:1px solid #2a3855;border-radius:4px;padding:1px 7px;margin-left:4px}
-.switch{display:flex;gap:2px;background:#16203a;border-radius:8px;padding:3px}
-.switch button{border:0;background:transparent;color:#aab8d6;padding:7px 14px;border-radius:6px;font-weight:600;font-size:14px;white-space:nowrap}
-.switch button[aria-selected="true"]{background:#fff;color:#0c1322}
-@media (max-width:600px){
-  .bar-in{padding:10px 12px}
-  .switch{width:100%}
-  .switch button{flex:1 1 0;padding:11px 4px;font-size:14px;min-height:44px}
-}
-.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 56px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
-.pad{padding:20px}
-@media (max-width:600px){.wrap{padding:16px 12px calc(40px + env(safe-area-inset-bottom))}.pad{padding:16px}}
-.eyebrow{font-size:13px;color:var(--muted);font-weight:500}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--brand);border-radius:var(--r);background:var(--brand);color:var(--brand-ink);font-weight:600}
-.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
-.btn.danger{background:transparent;color:var(--warn);border-color:transparent}
-.btn.block{width:100%}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.pill.ok{background:var(--ok-soft);color:var(--ok)}
-.pill.info{background:var(--brand-soft);color:var(--brand)}
-.shop{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.shop .mark{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:18px}
-.shop h1{font-size:24px;letter-spacing:-.02em;line-height:1.2}
-.shop p{color:var(--muted);font-size:15px}
-.book{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
-.steps{display:grid;gap:16px;min-width:0}
-.step{padding:0}
-.step-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
-.step-h b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:13px}
-.step-h h2{font-size:17px;font-weight:600}
-.step-b{padding:16px 20px 20px}
-.svc{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 4px;background:transparent;border:0;border-bottom:1px solid var(--line)}
-.svc:last-child{border-bottom:0}
-.svc .r{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
-.svc[aria-pressed="true"] .r{border-color:var(--brand)}
-.svc[aria-pressed="true"] .r::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand)}
-.svc .t{flex:1;min-width:0}
-.svc .t span{display:block;color:var(--muted);font-size:14px}
-.svc .p{font-weight:600}
-.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;max-width:100%}
-.day{flex:0 0 auto;width:58px;padding:9px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);text-align:center;scroll-snap-align:start;min-height:56px}
-.day small{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-.day b{display:block;font-size:18px;line-height:1.2}
-.day[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.day[aria-pressed="true"] small{color:var(--brand-ink)}
-.cal{max-width:420px}
-.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.cal-h b{font-size:16px;font-weight:600;text-transform:capitalize}
-.cal-h button{width:40px;height:40px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:18px;line-height:1}
-.cal-h button:disabled{opacity:.35;cursor:not-allowed}
-.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.cal-g .wd{font-size:12px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.03em;padding:2px 0}
-.cd{position:relative;min-height:42px;border:1px solid transparent;border-radius:var(--r);background:transparent;font-weight:500}
-.cd:not(:disabled):hover{border-color:var(--line)}
-.cd.today{border-color:var(--brand)}
-.cd:disabled{color:var(--muted);opacity:.4;cursor:not-allowed}
-.cd[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.cd i{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--brand)}
-.cd[aria-pressed="true"] i{background:var(--brand-ink)}
-.cd.full{text-decoration:line-through}
-.day-t{font-size:15px;font-weight:600;margin:16px 0 0}
-.side{display:grid;gap:16px;min-width:0}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:8px}
-.slot{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-weight:500}
-.slot[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.slot:disabled{color:var(--muted);opacity:.45;text-decoration:line-through;cursor:not-allowed}
-.sub{font-size:14px;color:var(--muted);margin:2px 0 8px}
-.slots .empty{grid-column:1 / -1}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field{display:grid;gap:5px}
-.field.full{grid-column:1 / -1}
-.field label{font-size:14px;font-weight:600}
-.field input,.field select{min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);width:100%}
-@media (max-width:600px){.fields{grid-template-columns:1fr}}
-.aside{position:sticky;top:76px}
-.aside h3{font-size:16px;font-weight:600;margin-bottom:12px}
-.sum{display:grid;gap:6px;font-size:15px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.sum .row{display:flex;justify-content:space-between;gap:12px}
-.sum .row span:first-child{color:var(--muted)}
-.sum .row span:last-child{text-align:right}
-.total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:14px}
-.fine{font-size:13px;color:var(--muted);margin-top:10px}
-.msg{margin-top:12px;padding:12px 14px;border-radius:var(--r);font-size:15px}
-.msg.ok{background:var(--ok-soft);color:var(--ok)}
-.msg.err{background:var(--warn-soft);color:var(--warn)}
-@media (max-width:820px){.book{grid-template-columns:minmax(0,1fr)}.aside{position:static}.step-h{padding:14px 16px}.step-b{padding:14px 16px 18px}}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.head h1{font-size:24px;letter-spacing:-.02em;line-height:1.2}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
-.stats div{padding:14px 18px;border-left:1px solid var(--line)}
-.stats div:first-child{border-left:0}
-.stats b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.02em}
-.stats span{font-size:13px;color:var(--muted)}
-@media (max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}.stats div{padding:12px 14px}}
-.dtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;max-width:100%}
-.dtab{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-weight:500;white-space:nowrap}
-.dtab i{font-style:normal;margin-left:6px;font-size:12px;color:var(--muted)}
-.dtab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-.dtab[aria-pressed="true"] i{color:var(--surface);opacity:.75}
-.agenda{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-@media (max-width:820px){.agenda{grid-template-columns:minmax(0,1fr)}.panel.idle{display:none}.side{order:-1}}
-.tl{position:relative;margin:12px 12px 12px 0}
-.tl .h{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
-.tl .h span{position:absolute;left:0;top:-9px;width:48px;text-align:right;padding-right:8px;font-size:12px;color:var(--muted);background:var(--surface)}
-.blk{position:absolute;left:56px;right:0;border:0;border-left:4px solid var(--brand);border-radius:6px;background:var(--brand-soft);color:var(--ink);padding:4px 10px;text-align:left;overflow:hidden;font-size:14px;line-height:1.3}
-.blk.done{border-left-color:var(--ok);background:var(--ok-soft)}
-.blk b{display:block;font-weight:600}
-.blk span{color:var(--muted);font-size:13px}
-.blk.sm{display:flex;gap:8px;align-items:center;white-space:nowrap}
-.blk.sm b{display:inline}
-.blk[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
-.panel h3{font-size:17px;font-weight:600;margin-bottom:2px}
-.panel dl{margin:14px 0;display:grid;gap:8px;font-size:15px}
-.panel dl div{display:flex;justify-content:space-between;gap:12px}
-.panel dt{color:var(--muted)}
-.panel dd{margin:0;text-align:right}
-.panel .acts{display:grid;gap:8px}
-.empty{color:var(--muted);font-size:15px}
-.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.set:first-of-type{padding-top:0}
-.set p{font-weight:600}
-.set small{display:block;color:var(--muted);font-weight:400;font-size:14px}
-.tog{position:relative;flex:none;width:46px;height:28px;border-radius:999px;border:0;background:var(--line);padding:0}
-.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
-.tog[aria-checked="true"]{background:var(--brand)}
-.tog[aria-checked="true"]::after{transform:translateX(18px)}
-.set select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);max-width:170px}
-.prev{margin-top:18px}
-.prev h3{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:8px}
-.mail{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.mail .hd{padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
-.mail .hd b{color:var(--ink);font-weight:600}
-.mail .bd{padding:14px;font-size:15px}
-.mail .bd p+p{margin-top:10px}
-.mail .lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.mail .lk span{padding:9px 14px;border-radius:6px;border:1px solid var(--line);font-weight:600;font-size:14px}
-.mail .lk span.m{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.sms{max-width:320px;background:var(--bg);border:1px solid var(--line);padding:11px 14px;border-radius:16px 16px 16px 4px;font-size:15px}
-.calc h2{font-size:18px;font-weight:600}
-.calc .field{margin-top:14px}
-.calc input[type=range]{width:100%;accent-color:var(--brand);min-height:32px}
-.res{display:grid;gap:0;margin-top:16px;border:1px solid var(--line);border-radius:var(--r)}
-.res div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
-.res div:first-child{border-top:0}
-.res div:last-child{background:var(--brand-soft);font-weight:700}
-.res span{color:var(--muted);font-size:15px}
-.res div:last-child span{color:var(--ink)}
-.res output{font-weight:700;font-size:18px}
-.plan{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:16px 20px}
-.plan b{font-size:18px}
-.plan span{color:var(--muted);font-size:15px}
+.in{max-width:1080px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r);background:var(--brand);color:#fff;font-weight:700;text-decoration:none;border:1px solid var(--brand)}
+.btn.sec{background:transparent;color:inherit;border-color:currentColor}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+
+/* Navigatie */
+.nav{position:sticky;top:0;z-index:10;background:rgba(12,19,34,.96);color:#fff}
+.nav .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;color:#fff;text-decoration:none}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--brand-2)}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0}
+.nav ul a{color:#c8d3ea;text-decoration:none;font-weight:500;font-size:15px}
+.nav ul a:hover{color:#fff}
+.nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media (max-width:760px){.nav ul{display:none}}
+
+/* Hero */
+.hero{background:var(--dark);color:#fff;padding:64px 0 72px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.08;letter-spacing:-.025em;font-weight:800}
+.hero h1 span{color:#8fb0ff}
+.hero p.lead{margin-top:18px;font-size:19px;color:#c8d3ea;max-width:34em}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero .note{margin-top:14px;font-size:14px;color:#9fb0cf}
+.phone{background:#fff;color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);max-width:360px;justify-self:center;width:100%}
+.phone .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.phone .mk{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+.phone h3{font-size:16px}
+.phone small{color:var(--muted);font-size:13px}
+.phone .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.phone .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.phone .slots span{text-align:center;padding:8px 0;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}
+.phone .slots span.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.phone .ok{background:#e2f4ea;color:var(--ok);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
+@media (max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero{padding:44px 0 52px}}
+
+section{padding:72px 0}
+section h2{font-size:clamp(28px,3.6vw,38px);letter-spacing:-.02em;line-height:1.15;margin-top:8px;font-weight:800}
+section .sub{color:var(--muted);margin-top:12px;max-width:40em;font-size:18px}
+.alt{background:var(--bg)}
+
+/* Probleem */
+.pain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.pain div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.pain b{display:block;font-size:18px;margin-bottom:6px}
+.pain p{color:var(--muted);font-size:16px}
+@media (max-width:800px){.pain{grid-template-columns:minmax(0,1fr)}}
+
+/* Stappen */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px;counter-reset:s}
+.steps div{counter-increment:s}
+.steps div::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;margin-bottom:14px}
+.steps b{display:block;font-size:19px;margin-bottom:6px}
+.steps p{color:var(--muted);font-size:16px}
+@media (max-width:800px){.steps{grid-template-columns:minmax(0,1fr)}}
+
+/* Functies */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.feat div{border:1px solid var(--line);border-radius:var(--r);padding:22px;background:var(--surface)}
+.feat svg{width:26px;height:26px;color:var(--brand);margin-bottom:10px}
+.feat b{display:block;font-size:17px;margin-bottom:4px}
+.feat p{color:var(--muted);font-size:15.5px}
+@media (max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.feat{grid-template-columns:minmax(0,1fr)}}
+
+/* Demo-blok */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--dark);color:#fff;border-radius:16px;padding:36px}
+.demo p{color:#c8d3ea;margin-top:8px}
+@media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr);padding:26px}}
+
+/* Prijs */
+.price{max-width:460px;margin:32px auto 0;border:2px solid var(--brand);border-radius:16px;padding:30px;background:var(--surface);text-align:center}
+.price .amt{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.price .amt small{font-size:18px;font-weight:600;color:var(--muted);letter-spacing:0}
+.price ul{list-style:none;padding:0;margin:22px 0;text-align:left;display:grid;gap:10px}
+.price li{padding-left:28px;position:relative}
+.price li::before{content:"";position:absolute;left:4px;top:7px;width:12px;height:7px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.price .btn{width:100%}
+.price .fine{font-size:14px;color:var(--muted);margin-top:12px}
+
+/* FAQ */
+.faq{max-width:760px;margin-top:28px}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:400;font-size:24px;line-height:1;color:var(--brand)}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--muted);margin-top:10px}
+
+/* Contact */
+.contact{text-align:center}
+.contact .sub{margin-left:auto;margin-right:auto}
+.contact .cta{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:26px}
+footer{background:var(--dark);color:#9fb0cf;font-size:14px;padding:28px 0}
+footer .in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:#c8d3ea}
 </style>
 </head>
 <body>
-<div class="bar"><div class="bar-in">
-  <div class="logo"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Afspraakhulp<em>Demo</em></div>
-  <div class="switch" role="tablist" aria-label="Weergave">
-    <button role="tab" id="tab-klant" aria-selected="true" data-view="klant">Klant</button>
-    <button role="tab" id="tab-salon" aria-selected="false" data-view="salon">Salon</button>
-    <button role="tab" id="tab-herinnering" aria-selected="false" data-view="herinnering">Herinneringen</button>
+
+<nav class="nav" aria-label="Hoofdmenu"><div class="in">
+  <a class="logo" href="#top"><i><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Afspraakhulp</a>
+  <ul><li><a href="#hoe">Hoe het werkt</a></li><li><a href="#functies">Functies</a></li><li><a href="#prijs">Prijs</a></li><li><a href="#vragen">Vragen</a></li></ul>
+  <a class="btn" href="demo.html">Bekijk de demo</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="in">
+  <div>
+    <p class="eyebrow" style="color:#8fb0ff">Voor kappers en barbershops</p>
+    <h1>Minder bellen, <span>minder lege stoelen</span>.</h1>
+    <p class="lead">Afspraakhulp is een eenvoudige online agenda. Je klanten boeken zelf een afspraak, krijgen automatisch een herinnering en kunnen verzetten zonder dat jij de schaar neer hoeft te leggen.</p>
+    <div class="cta"><a class="btn" href="demo.html">Bekijk de demo</a><a class="btn sec" href="mailto:upgradelabnl@gmail.com?subject=Afspraakhulp%207%20dagen%20proberen">7 dagen gratis proberen</a></div>
+    <p class="note">€ 19 per maand. Maandelijks opzegbaar.</p>
   </div>
-</div></div>
-
-<div class="wrap">
-
-<section id="view-klant" role="tabpanel" aria-labelledby="tab-klant">
-  <div class="shop"><div class="mark" aria-hidden="true" id="bizMark">VD</div><div><h1 id="bizName">Kapsalon Van Dijk</h1><p id="bizAddr">Oudegracht 112, Utrecht. Open ma t/m za, 09:00 tot 18:00.</p></div></div>
-  <div class="book">
-    <div class="steps">
-      <div class="card step"><div class="step-h"><b>1</b><h2>Behandeling</h2></div><div class="step-b" id="services"></div></div>
-      <div class="card step"><div class="step-h"><b>2</b><h2>Dag en tijd</h2></div><div class="step-b">
-        <div class="cal" id="days"></div>
-        <p class="day-t" id="dayTitle"></p>
-        <div class="slots" id="slots"></div>
-      </div></div>
-      <div class="card step"><div class="step-h"><b>3</b><h2>Jouw gegevens</h2></div><div class="step-b">
-        <form id="bookForm" novalidate>
-          <div class="fields">
-            <div class="field full"><label for="name">Naam</label><input id="name" autocomplete="name"></div>
-            <div class="field"><label for="phone">Mobiel nummer</label><input id="phone" type="tel" autocomplete="tel" placeholder="06 12345678"></div>
-            <div class="field"><label for="email">E-mailadres</label><input id="email" type="email" autocomplete="email"></div>
-          </div>
-          <p class="sub" style="margin-top:10px">Hier sturen we de herinnering naartoe.</p>
-        </form>
-      </div></div>
-    </div>
-    <aside class="card pad aside" aria-label="Jouw afspraak">
-      <h3>Jouw afspraak</h3>
-      <div class="sum" id="sum"></div>
-      <div class="total num"><span>Totaal</span><span id="total">€ 0</span></div>
-      <button class="btn block" type="submit" form="bookForm" id="bookBtn">Afspraak bevestigen</button>
-      <p class="fine">Je betaalt in de salon. Verzetten of annuleren kan tot 24 uur van tevoren.</p>
-      <div id="bookMsg" role="status" aria-live="polite"></div>
-    </aside>
+  <div class="phone" aria-hidden="true">
+    <div class="top"><div class="mk">VD</div><div><h3>Kapsalon Van Dijk</h3><small>Online afspraak maken</small></div></div>
+    <div class="row"><span>Knippen heren</span><b>€ 28</b></div>
+    <div class="slots"><span>10:00</span><span class="on">10:30</span><span>11:30</span><span>13:00</span><span>14:30</span><span>16:00</span></div>
+    <div class="ok">Afspraak bevestigd. Je krijgt morgen een herinnering.</div>
   </div>
-</section>
+</div></header>
 
-<section id="view-salon" role="tabpanel" aria-labelledby="tab-salon" hidden>
-  <div class="head"><div><p class="eyebrow" id="bizName2">Kapsalon Van Dijk</p><h1>Agenda</h1></div></div>
-  <div class="card stats num" id="stats"></div>
-  <div class="agenda">
-    <div class="card"><div class="pad" style="padding-bottom:0"><h2 class="day-t" style="margin:0;text-transform:capitalize" id="adminTitle"></h2></div><div class="tl" id="tl"></div></div>
-    <div class="side">
-      <div class="card pad"><div class="cal" id="dtabs"></div></div>
-      <div class="card pad panel idle" id="panel"></div>
-    </div>
+<section class="alt"><div class="in">
+  <p class="eyebrow">Herkenbaar?</p>
+  <h2>Je bent kapper, geen telefoniste.</h2>
+  <div class="pain">
+    <div><b>De telefoon gaat midden in een knipbeurt</b><p>Opnemen betekent je klant laten wachten. Niet opnemen betekent misschien een gemiste afspraak.</p></div>
+    <div><b>Klanten die niet komen opdagen</b><p>Een lege stoel kost je direct omzet, en die plek had je aan iemand anders kunnen geven.</p></div>
+    <div><b>De agenda in je hoofd of op papier</b><p>Afspraken via bellen, WhatsApp en de balie bij elkaar houden kost tijd en gaat soms mis.</p></div>
   </div>
-</section>
+</div></section>
 
-<section id="view-herinnering" role="tabpanel" aria-labelledby="tab-herinnering" hidden>
-  <div class="head"><div><p class="eyebrow">Instellingen</p><h1>Herinneringen</h1></div></div>
-  <div class="two">
-    <div class="card pad">
-      <div class="set"><p>E-mail<small>Met knoppen om te verzetten of te annuleren</small></p><button class="tog" role="switch" aria-checked="true" aria-label="E-mail herinnering" id="togMail"></button></div>
-      <div class="set"><p>Sms<small>Kort bericht naar het mobiele nummer</small></p><button class="tog" role="switch" aria-checked="true" aria-label="Sms herinnering" id="togSms"></button></div>
-      <div class="set"><p>Versturen<small>Hoe lang voor de afspraak</small></p>
-        <select id="timing" aria-label="Moment van versturen"><option value="24">24 uur ervoor</option><option value="2">2 uur ervoor</option></select></div>
-      <div class="prev" id="prevMail"><h3>Voorbeeld e-mail</h3><div class="mail" id="mail"></div></div>
-      <div class="prev" id="prevSms"><h3>Voorbeeld sms</h3><div class="sms" id="sms"></div></div>
-    </div>
-    <div class="card pad calc">
-      <h2>Wat kosten gemiste afspraken?</h2>
-      <p class="sub" style="margin-top:4px">Vul je eigen cijfers in. De daling is een aanname, geen gemeten uitkomst.</p>
-      <div class="field"><label for="ns">Gemiste afspraken per maand</label><input id="ns" type="number" inputmode="numeric" min="0" max="200" value="8"></div>
-      <div class="field"><label for="avg">Gemiddelde prijs per afspraak (euro)</label><input id="avg" type="number" inputmode="numeric" min="0" max="1000" value="40"></div>
-      <div class="field"><label for="red">Aanname: herinneringen voorkomen <output id="redOut">50</output>% daarvan</label><input id="red" type="range" min="0" max="100" step="5" value="50"></div>
-      <div class="res num">
-        <div><span>Nu verloren per maand</span><output id="lost"></output></div>
-        <div><span>Teruggewonnen</span><output id="won"></output></div>
-        <div><span>Na abonnement van € 19</span><output id="net"></output></div>
-      </div>
-    </div>
+<section id="hoe"><div class="in">
+  <p class="eyebrow">Hoe het werkt</p>
+  <h2>In drie stappen online boeken.</h2>
+  <div class="steps">
+    <div><b>Je zet je behandelingen en tijden klaar</b><p>Welke behandelingen je doet, hoe lang ze duren en wanneer je open bent.</p></div>
+    <div><b>Je deelt je boekingslink</b><p>Op je website, Instagram, Google-profiel of in WhatsApp. Klanten kiezen zelf een vrije tijd.</p></div>
+    <div><b>Afspraakhulp doet de rest</b><p>Bevestiging en herinnering gaan automatisch. Jij ziet alles in één agenda.</p></div>
   </div>
-  <div class="card plan"><div><b>€ 19 per maand</b> <span>&nbsp;7 dagen gratis proberen, maandelijks opzegbaar</span></div></div>
-</section>
+</div></section>
 
-</div>
+<section class="alt" id="functies"><div class="in">
+  <p class="eyebrow">Functies</p>
+  <h2>Alles wat een kleine zaak nodig heeft. Niet meer.</h2>
+  <div class="feat">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Dag en nacht boeken</b><p>Klanten boeken ook buiten openingstijden, met een volledige maandkalender.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><b>Automatische herinneringen</b><p>Per e-mail of sms, 24 of 2 uur voor de afspraak. Jij kiest.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><b>Zelf verzetten of annuleren</b><p>Klanten regelen het via een knop. Hun plek komt vrij voor een ander.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Overzichtelijke agenda</b><p>Per dag een tijdlijn, en een maandoverzicht met alle drukke dagen.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><b>Bellen mag gewoon blijven</b><p>Telefonische afspraken zet je er zelf bij. Alles staat op één plek.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Inzicht in gemiste afspraken</b><p>Reken uit wat no-shows je per maand kosten en wat herinneringen kunnen opleveren.</p></div>
+  </div>
+</div></section>
 
-<script>
-(function(){
-  /* Persoonlijke demo: ?s=Naam&a=Adres&t=barber */
-  var Q=new URLSearchParams(location.search);
-  var P_NAME=(Q.get('s')||'').trim().slice(0,60), P_ADDR=(Q.get('a')||'').trim().slice(0,80), P_BARBER=Q.get('t')==='barber';
-  var SERVICES=P_BARBER?[
-    {id:'dames',n:'Knippen',min:30,p:28},
-    {id:'heren',n:'Knippen en baard',min:45,p:40},
-    {id:'kleur',n:'Kinderen t/m 12 jaar',min:30,p:22},
-    {id:'baard',n:'Baard trimmen',min:15,p:18}
-  ]:[
-    {id:'dames',n:'Knippen dames',min:45,p:42},
-    {id:'heren',n:'Knippen heren',min:30,p:28},
-    {id:'kleur',n:'Kleuren',min:90,p:75},
-    {id:'baard',n:'Baard trimmen',min:15,p:15}
-  ];
-  var OPEN=540, CLOSE=1080, STEP=30, BIZ=P_NAME||'Kapsalon Van Dijk', HOUR=72;
-  var sel={svc:SERVICES[0],date:null,start:null};
-  var nextId=1, bookings=[], timing='24', mailOn=true, smsOn=true, adminDay=null, adminSel=null;
+<section><div class="in">
+  <div class="demo">
+    <div><h2 style="margin:0;font-size:clamp(24px,3vw,32px)">Probeer het zelf, zonder account.</h2><p>Klik door de demo: boek als klant, bekijk de agenda als salon en stel de herinneringen in.</p></div>
+    <a class="btn" href="demo.html">Open de demo</a>
+  </div>
+</div></section>
 
-  function pad(n){return n<10?'0'+n:''+n}
-  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-  function fromIso(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
-  function tm(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
-  function eur(n){return '€ '+Math.round(n).toLocaleString('nl-NL')}
-  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function $(id){return document.getElementById(id)}
-  var fWeek=new Intl.DateTimeFormat('nl-NL',{weekday:'short'});
-  var fLong=new Intl.DateTimeFormat('nl-NL',{weekday:'long',day:'numeric',month:'long'});
-  var fShort=new Intl.DateTimeFormat('nl-NL',{weekday:'short',day:'numeric'});
+<section class="alt" id="prijs"><div class="in" style="text-align:center">
+  <p class="eyebrow">Prijs</p>
+  <h2>Eén prijs. Geen verrassingen.</h2>
+  <div class="price">
+    <div class="amt">€ 19<small> per maand</small></div>
+    <ul>
+      <li>Online boeken met maandkalender</li>
+      <li>Automatische herinneringen</li>
+      <li>Klanten verzetten en annuleren zelf</li>
+      <li>Agenda voor de hele zaak</li>
+      <li>Maandelijks opzegbaar</li>
+    </ul>
+    <a class="btn" href="mailto:upgradelabnl@gmail.com?subject=Afspraakhulp%207%20dagen%20proberen">Start 7 dagen gratis</a>
+    <p class="fine">De eerste 7 dagen betaal je niets.</p>
+  </div>
+</div></section>
 
-  if(P_NAME){
-    document.title=P_NAME+' · online afspraak maken';
-    $('bizName').textContent=P_NAME;$('bizName2').textContent=P_NAME;
-    var ini=P_NAME.replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' ').split(/\s+/).filter(function(w){return /^[A-Za-zÀ-ÿ]/.test(w)&&!/^(de|het|van|en|bij|the)$/i.test(w)});
-    $('bizMark').textContent=((ini[0]||'?')[0]+((ini[1]||'')[0]||'')).toUpperCase();
-    $('bizAddr').textContent=P_ADDR?P_ADDR+'. Zo boeken jouw klanten straks online.':'Zo boeken jouw klanten straks online.';
-  }
-  var today=new Date(); today.setHours(0,0,0,0);
-  var openDays=[];
-  (function(){var d=new Date(today);while(openDays.length<60){if(d.getDay()!==0)openDays.push(new Date(d));d.setDate(d.getDate()+1)}})();
-  sel.date=iso(openDays[0]); adminDay=iso(openDays[0]);
+<section id="vragen"><div class="in">
+  <p class="eyebrow">Veelgestelde vragen</p>
+  <h2>Goed om te weten.</h2>
+  <div class="faq">
+    <details><summary>Moeten mijn klanten een account maken?</summary><p>Nee. Ze kiezen een behandeling en tijd, vullen hun naam en telefoonnummer of e-mailadres in, en de afspraak staat.</p></details>
+    <details><summary>Kan ik afspraken nog steeds telefonisch aannemen?</summary><p>Ja. Afspraken die via de telefoon of WhatsApp binnenkomen zet je er zelf bij, zodat alles in één agenda staat.</p></details>
+    <details><summary>Wat kost het?</summary><p>€ 19 per maand. De eerste 7 dagen zijn gratis en je kunt maandelijks opzeggen.</p></details>
+    <details><summary>Hoe begin ik?</summary><p>Stuur een mail naar <a href="mailto:upgradelabnl@gmail.com">upgradelabnl@gmail.com</a>. We zetten je behandelingen en openingstijden samen klaar.</p></details>
+    <details><summary>Is het ook geschikt voor een salon aan huis of een kapper die aan huis komt?</summary><p>Ja. Afspraakhulp is gemaakt voor kleine zaken, ook als je alleen werkt.</p></details>
+  </div>
+</div></section>
 
-  function seed(day,start,svcId,name,phone,status){
-    var s=SERVICES.filter(function(x){return x.id===svcId})[0];
-    bookings.push({id:nextId++,date:iso(openDays[day]),start:start,dur:s.min,svc:s,name:name,phone:phone,status:status});
-  }
-  seed(0,600,'dames','Mila Jansen','06 11223344','herinnerd');
-  seed(0,690,'heren','Daan Bakker','06 22334455','bevestigd');
-  seed(0,840,'kleur','Femke Visser','06 33445566','bevestigd');
-  seed(1,570,'baard','Youssef El Amrani','06 44556677','bevestigd');
-  seed(1,660,'dames','Lotte Smit','06 55667788','bevestigd');
-  seed(1,780,'heren','Pim de Groot','06 66778899','bevestigd');
-  seed(2,600,'kleur','Noor Hendriks','06 77889900','bevestigd');
-  seed(2,900,'dames','Eva Mulder','06 88990011','bevestigd');
-  seed(3,540,'heren','Tim Bos','06 99001122','bevestigd');
-  (function(){
-    var names=['Sanne de Vries','Lars Peters','Iris Kok','Milan Dekker','Julia Vos','Sem Brouwer','Anna Meijer','Bram Willems','Sara Koster','Luuk Prins','Zoë Hoekstra','Thijs Vermeulen'];
-    var ids=['dames','heren','kleur','baard'],k=7;
-    for(var d=4;d<60;d++){
-      var n=(d*7)%4+1;
-      for(var j=0;j<n;j++){
-        k=(k*31+17)%997;
-        var s=SERVICES.filter(function(x){return x.id===ids[k%4]})[0];
-        var start=OPEN+((k%14)*30);
-        if(start+s.min>CLOSE||taken(iso(openDays[d]),start,s.min))continue;
-        bookings.push({id:nextId++,date:iso(openDays[d]),start:start,dur:s.min,svc:s,name:names[k%names.length],phone:'06 '+(10000000+k*9173%89999999),status:'bevestigd'});
-      }
-    }
-  })();
+<section class="alt contact"><div class="in">
+  <h2>Benieuwd of het bij jouw zaak past?</h2>
+  <p class="sub">Stuur een mail, dan laten we zien hoe het eruitziet met jouw eigen behandelingen en tijden.</p>
+  <div class="cta"><a class="btn" href="mailto:upgradelabnl@gmail.com?subject=Vraag%20over%20Afspraakhulp">Mail ons</a><a class="btn sec" href="demo.html" style="color:var(--ink)">Bekijk de demo</a></div>
+</div></section>
 
-  function taken(dateIso,start,dur){
-    var end=start+dur;
-    return bookings.some(function(b){return b.date===dateIso&&start<b.start+b.dur&&end>b.start});
-  }
-  function slotOk(dateIso,start,dur){
-    if(start+dur>CLOSE||taken(dateIso,start,dur))return false;
-    var n=new Date();
-    if(dateIso===iso(n)&&start<=n.getHours()*60+n.getMinutes()+30)return false;
-    return true;
-  }
-  function sorted(){return bookings.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.start-b.start})}
-
-  function renderServices(){
-    var h='';SERVICES.forEach(function(s){
-      h+='<button type="button" class="svc" data-id="'+s.id+'" aria-pressed="'+(sel.svc.id===s.id)+'"><span class="r"></span><span class="t">'+s.n+'<span>'+s.min+' minuten</span></span><span class="p num">'+eur(s.p)+'</span></button>';
-    });
-    $('services').innerHTML=h;
-  }
-  var fMonth=new Intl.DateTimeFormat('nl-NL',{month:'long',year:'numeric'});
-  var MAXD=new Date(today);MAXD.setMonth(MAXD.getMonth()+6);
-  var calMonth=new Date(today.getFullYear(),today.getMonth(),1), adminMonth=new Date(calMonth);
-  function isOpen(d){return d.getDay()!==0&&d>=today&&d<=MAXD}
-  function dayFree(i,dur){for(var m=OPEN;m<CLOSE;m+=STEP){if(slotOk(i,m,dur))return true}return false}
-  function calHtml(month,selIso,mode){
-    var first=new Date(month.getFullYear(),month.getMonth(),1);
-    var prevOk=first>new Date(today.getFullYear(),today.getMonth(),1);
-    var nextOk=new Date(month.getFullYear(),month.getMonth()+1,1)<=MAXD;
-    var h='<div class="cal-h"><button type="button" data-nav="-1" aria-label="Vorige maand" '+(prevOk?'':'disabled')+'>&lsaquo;</button><b>'+fMonth.format(first)+'</b><button type="button" data-nav="1" aria-label="Volgende maand" '+(nextOk?'':'disabled')+'>&rsaquo;</button></div><div class="cal-g">';
-    ['ma','di','wo','do','vr','za','zo'].forEach(function(w){h+='<span class="wd">'+w+'</span>'});
-    var lead=(first.getDay()+6)%7;for(var e=0;e<lead;e++)h+='<span></span>';
-    var days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),ti=iso(today);
-    for(var n=1;n<=days;n++){
-      var d=new Date(month.getFullYear(),month.getMonth(),n),i=iso(d),open=isOpen(d),extra='',cls='cd num'+(i===ti?' today':'');
-      if(mode==='klant'){if(open&&!dayFree(i,sel.svc.min)){cls+=' full';open=false}}
-      else{var c=bookings.filter(function(b){return b.date===i}).length;if(c)extra='<i></i>';if(d.getDay()!==0)open=true}
-      h+='<button type="button" class="'+cls+'" data-d="'+i+'" aria-pressed="'+(selIso===i)+'" '+(open?'':'disabled')+' aria-label="'+esc(fLong.format(d))+'">'+n+extra+'</button>';
-    }
-    return h+'</div>';
-  }
-  function renderDays(){
-    $('days').innerHTML=calHtml(calMonth,sel.date,'klant');
-    $('dayTitle').textContent=fLong.format(fromIso(sel.date));
-  }
-  function renderSlots(){
-    var h='',any=false;
-    for(var m=OPEN;m<CLOSE;m+=STEP){
-      var ok=slotOk(sel.date,m,sel.svc.min);if(ok)any=true;
-      h+='<button type="button" class="slot num" data-m="'+m+'" '+(ok?'':'disabled ')+'aria-pressed="'+(sel.start===m)+'">'+tm(m)+'</button>';
-    }
-    $('slots').innerHTML=any?h:'<p class="empty">Deze dag is vol. Kies een andere dag.</p>';
-  }
-  function renderSummary(){
-    var rows='<div class="row"><span>Behandeling</span><span>'+sel.svc.n+'</span></div>'+
-      '<div class="row"><span>Datum</span><span>'+esc(fLong.format(fromIso(sel.date)))+'</span></div>'+
-      '<div class="row"><span>Tijd</span><span class="num">'+(sel.start===null?'Kies een tijd':tm(sel.start)+' tot '+tm(sel.start+sel.svc.min))+'</span></div>';
-    $('sum').innerHTML=rows;
-    $('total').textContent=eur(sel.svc.p);
-  }
-  function renderKlant(){renderServices();renderDays();renderSlots();renderSummary()}
-
-  $('services').addEventListener('click',function(e){
-    var b=e.target.closest('.svc');if(!b)return;
-    sel.svc=SERVICES.filter(function(x){return x.id===b.dataset.id})[0];
-    if(sel.start!==null&&!slotOk(sel.date,sel.start,sel.svc.min))sel.start=null;
-    renderKlant();
-  });
-  $('days').addEventListener('click',function(e){
-    var nv=e.target.closest('button[data-nav]');
-    if(nv){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+(+nv.dataset.nav),1);renderDays();return}
-    var b=e.target.closest('.cd');if(!b||b.disabled)return;
-    sel.date=b.dataset.d;sel.start=null;renderKlant();
-  });
-  $('slots').addEventListener('click',function(e){
-    var b=e.target.closest('.slot');if(!b||b.disabled)return;
-    sel.start=+b.dataset.m;renderSlots();renderSummary();
-  });
-  $('bookForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    var msg=$('bookMsg');
-    var name=$('name').value.trim(),phone=$('phone').value.trim(),email=$('email').value.trim();
-    if(sel.start===null){msg.className='msg err';msg.textContent='Kies eerst een tijd.';return}
-    if(!name){msg.className='msg err';msg.textContent='Vul je naam in.';return}
-    if(phone.replace(/\D/g,'').length<8&&!/.+@.+\..+/.test(email)){msg.className='msg err';msg.textContent='Vul een mobiel nummer of e-mailadres in, dan sturen we je een herinnering.';return}
-    bookings.push({id:nextId++,date:sel.date,start:sel.start,dur:sel.svc.min,svc:sel.svc,name:name,phone:phone||email,status:'bevestigd'});
-    msg.className='msg ok';
-    msg.textContent='Je afspraak is bevestigd: '+fLong.format(fromIso(sel.date))+' om '+tm(sel.start)+'. Tot dan, '+name.split(' ')[0]+'.';
-    sel.start=null;$('bookForm').reset();
-    renderKlant();renderSalon();renderHerinnering();
-  });
-
-  function renderSalon(){
-    var list=sorted(),t=iso(new Date());
-    var tn=list.filter(function(b){return b.date===t}).length;
-    var rem=list.filter(function(b){return b.status==='herinnerd'}).length;
-    var rev=list.reduce(function(s,b){return s+b.svc.p},0);
-    $('stats').innerHTML='<div><b>'+tn+'</b><span>Vandaag</span></div><div><b>'+list.length+'</b><span>Gepland</span></div><div><b>'+eur(rev)+'</b><span>Verwachte omzet</span></div><div><b>'+(list.length-rem)+'</b><span>Zonder herinnering</span></div>';
-    $('dtabs').innerHTML=calHtml(adminMonth,adminDay,'salon');
-    var dc=list.filter(function(b){return b.date===adminDay}).length;
-    $('adminTitle').textContent=fLong.format(fromIso(adminDay))+' \u00b7 '+dc+(dc===1?' afspraak':' afspraken');
-    var tl=$('tl'),hrs=(CLOSE-OPEN)/60;
-    tl.style.height=(hrs*HOUR)+'px';
-    var h='';
-    for(var m=OPEN;m<=CLOSE;m+=60){h+='<div class="h num" style="top:'+((m-OPEN)*HOUR/60)+'px"><span>'+tm(m)+'</span></div>'}
-    list.filter(function(b){return b.date===adminDay}).forEach(function(b){
-      var top=(b.start-OPEN)*HOUR/60,ht=Math.max(b.dur*HOUR/60-3,26);
-      var sm=b.dur<=30;
-      h+='<button type="button" class="blk'+(b.status==='herinnerd'?' done':'')+(sm?' sm':'')+'" data-id="'+b.id+'" aria-pressed="'+(adminSel===b.id)+'" style="top:'+top+'px;height:'+ht+'px"><b>'+esc(b.name)+'</b><span class="num">'+tm(b.start)+' '+b.svc.n+'</span></button>';
-    });
-    tl.innerHTML=h;
-    renderPanel();
-  }
-  function renderPanel(){
-    var p=$('panel'),b=bookings.filter(function(x){return x.id===adminSel})[0];
-    if(!b){p.className='card pad panel idle';p.innerHTML='<p class="empty">Kies een afspraak in de agenda voor de details.</p>';return}
-    p.className='card pad panel';
-    p.innerHTML='<h3>'+esc(b.name)+'</h3><span class="pill '+(b.status==='herinnerd'?'ok':'info')+'">'+(b.status==='herinnerd'?'Herinnering verstuurd':'Bevestigd')+'</span>'+
-      '<dl><div><dt>Behandeling</dt><dd>'+b.svc.n+'</dd></div><div><dt>Tijd</dt><dd class="num">'+tm(b.start)+' tot '+tm(b.start+b.dur)+'</dd></div><div><dt>Prijs</dt><dd class="num">'+eur(b.svc.p)+'</dd></div><div><dt>Contact</dt><dd class="num">'+esc(b.phone)+'</dd></div></dl>'+
-      '<div class="acts">'+(b.status==='herinnerd'?'':'<button type="button" class="btn" data-act="remind">Stuur herinnering</button>')+'<button type="button" class="btn danger" data-act="cancel">Afspraak annuleren</button></div>'+
-      '<p class="fine">In deze demo wordt er niets echt verstuurd.</p>';
-  }
-  $('dtabs').addEventListener('click',function(e){
-    var nv=e.target.closest('button[data-nav]');
-    if(nv){adminMonth=new Date(adminMonth.getFullYear(),adminMonth.getMonth()+(+nv.dataset.nav),1);renderSalon();return}
-    var b=e.target.closest('.cd');if(!b||b.disabled)return;adminDay=b.dataset.d;adminSel=null;renderSalon();
-  });
-  $('tl').addEventListener('click',function(e){
-    var b=e.target.closest('.blk');if(!b)return;adminSel=+b.dataset.id;renderSalon();
-    if(window.matchMedia('(max-width:820px)').matches)$('panel').scrollIntoView({block:'nearest'});
-  });
-  $('panel').addEventListener('click',function(e){
-    var b=e.target.closest('button[data-act]');if(!b)return;
-    if(b.dataset.act==='remind'){bookings.forEach(function(x){if(x.id===adminSel)x.status='herinnerd'})}
-    else{bookings=bookings.filter(function(x){return x.id!==adminSel});adminSel=null}
-    renderSalon();renderKlant();renderHerinnering();
-  });
-
-  function renderHerinnering(){
-    var b=sorted()[0];
-    var first=b?b.name.split(' ')[0]:'Sanne';
-    var svc=b?b.svc.n.toLowerCase():'knippen dames';
-    var time=b?tm(b.start):'10:30';
-    var when=timing==='24'?'morgen':'vandaag';
-    $('mail').innerHTML=
-      '<div class="hd">Van: <b>'+esc(BIZ)+'</b><br>Onderwerp: <b>Je afspraak '+when+' om '+time+'</b></div>'+
-      '<div class="bd"><p>Hoi '+esc(first)+',</p><p>Een herinnering aan je afspraak bij '+esc(BIZ)+': '+svc+' '+when+' om '+time+'.</p><p>Kun je niet? Geef het door, dan kan iemand anders je plek krijgen.</p><div class="lk"><span class="m">Ik kom</span><span>Verzetten</span><span>Annuleren</span></div></div>';
-    $('sms').textContent=BIZ+': je staat '+when+' om '+time+' ingepland voor '+svc+'. Verhinderd? Verzet of annuleer via de link in je mail.';
-    $('prevMail').hidden=!mailOn;$('prevSms').hidden=!smsOn;
-  }
-  function tog(id,get,set){
-    $(id).addEventListener('click',function(){var v=!get();set(v);this.setAttribute('aria-checked',String(v));renderHerinnering()});
-  }
-  tog('togMail',function(){return mailOn},function(v){mailOn=v});
-  tog('togSms',function(){return smsOn},function(v){smsOn=v});
-  $('timing').addEventListener('change',function(){timing=this.value;renderHerinnering()});
-
-  function calc(){
-    var ns=Math.max(0,+$('ns').value||0),avg=Math.max(0,+$('avg').value||0),red=+$('red').value;
-    $('redOut').textContent=red;
-    var lost=ns*avg,won=lost*red/100,net=won-19;
-    $('lost').textContent=eur(lost);$('won').textContent=eur(won);
-    $('net').textContent=(net<0?'-':'')+eur(Math.abs(net));
-  }
-  ['ns','avg','red'].forEach(function(id){$(id).addEventListener('input',calc)});
-
-  var views=['klant','salon','herinnering'];
-  function show(v){
-    if(views.indexOf(v)<0)v='klant';
-    views.forEach(function(x){
-      $('view-'+x).hidden=(x!==v);
-      $('tab-'+x).setAttribute('aria-selected',String(x===v));
-    });
-    try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(err){}
-  }
-  document.querySelector('.switch').addEventListener('click',function(e){
-    var b=e.target.closest('button[data-view]');if(b){show(b.dataset.view);window.scrollTo(0,0)}
-  });
-  window.addEventListener('hashchange',function(){show(location.hash.replace('#',''))});
-
-  for(var di=0;di<openDays.length;di++){
-    var cand=iso(openDays[di]),free=false;
-    for(var mm=OPEN;mm<CLOSE;mm+=STEP){if(slotOk(cand,mm,sel.svc.min)){free=true;break}}
-    if(free){sel.date=cand;break}
-  }
-  var sd=fromIso(sel.date);calMonth=new Date(sd.getFullYear(),sd.getMonth(),1);
-  renderKlant();renderSalon();renderHerinnering();calc();
-  show(location.hash.replace('#','')||'klant');
-})();
-</script>
+<footer><div class="in"><span>© Afspraakhulp</span><a href="mailto:upgradelabnl@gmail.com">upgradelabnl@gmail.com</a></div></footer>
 </body>
 </html>
