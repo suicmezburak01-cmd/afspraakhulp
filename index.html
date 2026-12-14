@@ -214,7 +214,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 <div class="wrap">
 
 <section id="view-klant" role="tabpanel" aria-labelledby="tab-klant">
-  <div class="shop"><div class="mark" aria-hidden="true">VD</div><div><h1>Kapsalon Van Dijk</h1><p>Oudegracht 112, Utrecht. Open ma t/m za, 09:00 tot 18:00.</p></div></div>
+  <div class="shop"><div class="mark" aria-hidden="true" id="bizMark">VD</div><div><h1 id="bizName">Kapsalon Van Dijk</h1><p id="bizAddr">Oudegracht 112, Utrecht. Open ma t/m za, 09:00 tot 18:00.</p></div></div>
   <div class="book">
     <div class="steps">
       <div class="card step"><div class="step-h"><b>1</b><h2>Behandeling</h2></div><div class="step-b" id="services"></div></div>
@@ -246,7 +246,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 </section>
 
 <section id="view-salon" role="tabpanel" aria-labelledby="tab-salon" hidden>
-  <div class="head"><div><p class="eyebrow">Kapsalon Van Dijk</p><h1>Agenda</h1></div></div>
+  <div class="head"><div><p class="eyebrow" id="bizName2">Kapsalon Van Dijk</p><h1>Agenda</h1></div></div>
   <div class="card stats num" id="stats"></div>
   <div class="agenda">
     <div class="card"><div class="pad" style="padding-bottom:0"><h2 class="day-t" style="margin:0;text-transform:capitalize" id="adminTitle"></h2></div><div class="tl" id="tl"></div></div>
@@ -288,13 +288,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 
 <script>
 (function(){
-  var SERVICES=[
+  /* Persoonlijke demo: ?s=Naam&a=Adres&t=barber */
+  var Q=new URLSearchParams(location.search);
+  var P_NAME=(Q.get('s')||'').trim().slice(0,60), P_ADDR=(Q.get('a')||'').trim().slice(0,80), P_BARBER=Q.get('t')==='barber';
+  var SERVICES=P_BARBER?[
+    {id:'dames',n:'Knippen',min:30,p:28},
+    {id:'heren',n:'Knippen en baard',min:45,p:40},
+    {id:'kleur',n:'Kinderen t/m 12 jaar',min:30,p:22},
+    {id:'baard',n:'Baard trimmen',min:15,p:18}
+  ]:[
     {id:'dames',n:'Knippen dames',min:45,p:42},
     {id:'heren',n:'Knippen heren',min:30,p:28},
     {id:'kleur',n:'Kleuren',min:90,p:75},
     {id:'baard',n:'Baard trimmen',min:15,p:15}
   ];
-  var OPEN=540, CLOSE=1080, STEP=30, BIZ='Kapsalon Van Dijk', HOUR=72;
+  var OPEN=540, CLOSE=1080, STEP=30, BIZ=P_NAME||'Kapsalon Van Dijk', HOUR=72;
   var sel={svc:SERVICES[0],date:null,start:null};
   var nextId=1, bookings=[], timing='24', mailOn=true, smsOn=true, adminDay=null, adminSel=null;
 
@@ -309,6 +317,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
   var fLong=new Intl.DateTimeFormat('nl-NL',{weekday:'long',day:'numeric',month:'long'});
   var fShort=new Intl.DateTimeFormat('nl-NL',{weekday:'short',day:'numeric'});
 
+  if(P_NAME){
+    document.title=P_NAME+' · online afspraak maken';
+    $('bizName').textContent=P_NAME;$('bizName2').textContent=P_NAME;
+    var ini=P_NAME.replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' ').split(/\s+/).filter(function(w){return /^[A-Za-zÀ-ÿ]/.test(w)&&!/^(de|het|van|en|bij|the)$/i.test(w)});
+    $('bizMark').textContent=((ini[0]||'?')[0]+((ini[1]||'')[0]||'')).toUpperCase();
+    $('bizAddr').textContent=P_ADDR?P_ADDR+'. Zo boeken jouw klanten straks online.':'Zo boeken jouw klanten straks online.';
+  }
   var today=new Date(); today.setHours(0,0,0,0);
   var openDays=[];
   (function(){var d=new Date(today);while(openDays.length<60){if(d.getDay()!==0)openDays.push(new Date(d));d.setDate(d.getDate()+1)}})();
@@ -485,8 +500,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
     var time=b?tm(b.start):'10:30';
     var when=timing==='24'?'morgen':'vandaag';
     $('mail').innerHTML=
-      '<div class="hd">Van: <b>'+BIZ+'</b><br>Onderwerp: <b>Je afspraak '+when+' om '+time+'</b></div>'+
-      '<div class="bd"><p>Hoi '+esc(first)+',</p><p>Een herinnering aan je afspraak bij '+BIZ+': '+svc+' '+when+' om '+time+'.</p><p>Kun je niet? Geef het door, dan kan iemand anders je plek krijgen.</p><div class="lk"><span class="m">Ik kom</span><span>Verzetten</span><span>Annuleren</span></div></div>';
+      '<div class="hd">Van: <b>'+esc(BIZ)+'</b><br>Onderwerp: <b>Je afspraak '+when+' om '+time+'</b></div>'+
+      '<div class="bd"><p>Hoi '+esc(first)+',</p><p>Een herinnering aan je afspraak bij '+esc(BIZ)+': '+svc+' '+when+' om '+time+'.</p><p>Kun je niet? Geef het door, dan kan iemand anders je plek krijgen.</p><div class="lk"><span class="m">Ik kom</span><span>Verzetten</span><span>Annuleren</span></div></div>';
     $('sms').textContent=BIZ+': je staat '+when+' om '+time+' ingepland voor '+svc+'. Verhinderd? Verzet of annuleer via de link in je mail.';
     $('prevMail').hidden=!mailOn;$('prevSms').hidden=!smsOn;
   }
