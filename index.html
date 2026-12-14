@@ -91,6 +91,23 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 .day b{display:block;font-size:18px;line-height:1.2}
 .day[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .day[aria-pressed="true"] small{color:var(--brand-ink)}
+.cal{max-width:420px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cal-h b{font-size:16px;font-weight:600;text-transform:capitalize}
+.cal-h button{width:40px;height:40px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:18px;line-height:1}
+.cal-h button:disabled{opacity:.35;cursor:not-allowed}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-g .wd{font-size:12px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.03em;padding:2px 0}
+.cd{position:relative;min-height:42px;border:1px solid transparent;border-radius:var(--r);background:transparent;font-weight:500}
+.cd:not(:disabled):hover{border-color:var(--line)}
+.cd.today{border-color:var(--brand)}
+.cd:disabled{color:var(--muted);opacity:.4;cursor:not-allowed}
+.cd[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.cd i{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--brand)}
+.cd[aria-pressed="true"] i{background:var(--brand-ink)}
+.cd.full{text-decoration:line-through}
+.day-t{font-size:15px;font-weight:600;margin:16px 0 0}
+.side{display:grid;gap:16px;min-width:0}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:8px}
 .slot{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-weight:500}
 .slot[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
@@ -129,7 +146,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 .dtab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .dtab[aria-pressed="true"] i{color:var(--surface);opacity:.75}
 .agenda{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-@media (max-width:820px){.agenda{grid-template-columns:minmax(0,1fr)}.panel.idle{display:none}.panel{order:-1}}
+@media (max-width:820px){.agenda{grid-template-columns:minmax(0,1fr)}.panel.idle{display:none}.side{order:-1}}
 .tl{position:relative;margin:12px 12px 12px 0}
 .tl .h{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .tl .h span{position:absolute;left:0;top:-9px;width:48px;text-align:right;padding-right:8px;font-size:12px;color:var(--muted);background:var(--surface)}
@@ -202,7 +219,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
     <div class="steps">
       <div class="card step"><div class="step-h"><b>1</b><h2>Behandeling</h2></div><div class="step-b" id="services"></div></div>
       <div class="card step"><div class="step-h"><b>2</b><h2>Dag en tijd</h2></div><div class="step-b">
-        <div class="days" id="days"></div>
+        <div class="cal" id="days"></div>
+        <p class="day-t" id="dayTitle"></p>
         <div class="slots" id="slots"></div>
       </div></div>
       <div class="card step"><div class="step-h"><b>3</b><h2>Jouw gegevens</h2></div><div class="step-b">
@@ -230,10 +248,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 <section id="view-salon" role="tabpanel" aria-labelledby="tab-salon" hidden>
   <div class="head"><div><p class="eyebrow">Kapsalon Van Dijk</p><h1>Agenda</h1></div></div>
   <div class="card stats num" id="stats"></div>
-  <div class="dtabs" id="dtabs"></div>
   <div class="agenda">
-    <div class="card"><div class="tl" id="tl"></div></div>
-    <div class="card pad panel idle" id="panel"></div>
+    <div class="card"><div class="pad" style="padding-bottom:0"><h2 class="day-t" style="margin:0;text-transform:capitalize" id="adminTitle"></h2></div><div class="tl" id="tl"></div></div>
+    <div class="side">
+      <div class="card pad"><div class="cal" id="dtabs"></div></div>
+      <div class="card pad panel idle" id="panel"></div>
+    </div>
   </div>
 </section>
 
@@ -291,7 +311,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 
   var today=new Date(); today.setHours(0,0,0,0);
   var openDays=[];
-  (function(){var d=new Date(today);while(openDays.length<8){if(d.getDay()!==0)openDays.push(new Date(d));d.setDate(d.getDate()+1)}})();
+  (function(){var d=new Date(today);while(openDays.length<60){if(d.getDay()!==0)openDays.push(new Date(d));d.setDate(d.getDate()+1)}})();
   sel.date=iso(openDays[0]); adminDay=iso(openDays[0]);
 
   function seed(day,start,svcId,name,phone,status){
@@ -307,6 +327,20 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
   seed(2,600,'kleur','Noor Hendriks','06 77889900','bevestigd');
   seed(2,900,'dames','Eva Mulder','06 88990011','bevestigd');
   seed(3,540,'heren','Tim Bos','06 99001122','bevestigd');
+  (function(){
+    var names=['Sanne de Vries','Lars Peters','Iris Kok','Milan Dekker','Julia Vos','Sem Brouwer','Anna Meijer','Bram Willems','Sara Koster','Luuk Prins','Zoë Hoekstra','Thijs Vermeulen'];
+    var ids=['dames','heren','kleur','baard'],k=7;
+    for(var d=4;d<60;d++){
+      var n=(d*7)%4+1;
+      for(var j=0;j<n;j++){
+        k=(k*31+17)%997;
+        var s=SERVICES.filter(function(x){return x.id===ids[k%4]})[0];
+        var start=OPEN+((k%14)*30);
+        if(start+s.min>CLOSE||taken(iso(openDays[d]),start,s.min))continue;
+        bookings.push({id:nextId++,date:iso(openDays[d]),start:start,dur:s.min,svc:s,name:names[k%names.length],phone:'06 '+(10000000+k*9173%89999999),status:'bevestigd'});
+      }
+    }
+  })();
 
   function taken(dateIso,start,dur){
     var end=start+dur;
@@ -326,12 +360,30 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
     });
     $('services').innerHTML=h;
   }
+  var fMonth=new Intl.DateTimeFormat('nl-NL',{month:'long',year:'numeric'});
+  var MAXD=new Date(today);MAXD.setMonth(MAXD.getMonth()+6);
+  var calMonth=new Date(today.getFullYear(),today.getMonth(),1), adminMonth=new Date(calMonth);
+  function isOpen(d){return d.getDay()!==0&&d>=today&&d<=MAXD}
+  function dayFree(i,dur){for(var m=OPEN;m<CLOSE;m+=STEP){if(slotOk(i,m,dur))return true}return false}
+  function calHtml(month,selIso,mode){
+    var first=new Date(month.getFullYear(),month.getMonth(),1);
+    var prevOk=first>new Date(today.getFullYear(),today.getMonth(),1);
+    var nextOk=new Date(month.getFullYear(),month.getMonth()+1,1)<=MAXD;
+    var h='<div class="cal-h"><button type="button" data-nav="-1" aria-label="Vorige maand" '+(prevOk?'':'disabled')+'>&lsaquo;</button><b>'+fMonth.format(first)+'</b><button type="button" data-nav="1" aria-label="Volgende maand" '+(nextOk?'':'disabled')+'>&rsaquo;</button></div><div class="cal-g">';
+    ['ma','di','wo','do','vr','za','zo'].forEach(function(w){h+='<span class="wd">'+w+'</span>'});
+    var lead=(first.getDay()+6)%7;for(var e=0;e<lead;e++)h+='<span></span>';
+    var days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),ti=iso(today);
+    for(var n=1;n<=days;n++){
+      var d=new Date(month.getFullYear(),month.getMonth(),n),i=iso(d),open=isOpen(d),extra='',cls='cd num'+(i===ti?' today':'');
+      if(mode==='klant'){if(open&&!dayFree(i,sel.svc.min)){cls+=' full';open=false}}
+      else{var c=bookings.filter(function(b){return b.date===i}).length;if(c)extra='<i></i>';if(d.getDay()!==0)open=true}
+      h+='<button type="button" class="'+cls+'" data-d="'+i+'" aria-pressed="'+(selIso===i)+'" '+(open?'':'disabled')+' aria-label="'+esc(fLong.format(d))+'">'+n+extra+'</button>';
+    }
+    return h+'</div>';
+  }
   function renderDays(){
-    var h='';openDays.forEach(function(d){
-      var i=iso(d);
-      h+='<button type="button" class="day" data-d="'+i+'" aria-pressed="'+(sel.date===i)+'"><small>'+fWeek.format(d).replace('.','')+'</small><b class="num">'+d.getDate()+'</b></button>';
-    });
-    $('days').innerHTML=h;
+    $('days').innerHTML=calHtml(calMonth,sel.date,'klant');
+    $('dayTitle').textContent=fLong.format(fromIso(sel.date));
   }
   function renderSlots(){
     var h='',any=false;
@@ -357,7 +409,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
     renderKlant();
   });
   $('days').addEventListener('click',function(e){
-    var b=e.target.closest('.day');if(!b)return;
+    var nv=e.target.closest('button[data-nav]');
+    if(nv){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+(+nv.dataset.nav),1);renderDays();return}
+    var b=e.target.closest('.cd');if(!b||b.disabled)return;
     sel.date=b.dataset.d;sel.start=null;renderKlant();
   });
   $('slots').addEventListener('click',function(e){
@@ -383,12 +437,10 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
     var tn=list.filter(function(b){return b.date===t}).length;
     var rem=list.filter(function(b){return b.status==='herinnerd'}).length;
     var rev=list.reduce(function(s,b){return s+b.svc.p},0);
-    $('stats').innerHTML='<div><b>'+tn+'</b><span>Vandaag</span></div><div><b>'+list.length+'</b><span>Komende dagen</span></div><div><b>'+eur(rev)+'</b><span>Verwachte omzet</span></div><div><b>'+(list.length-rem)+'</b><span>Zonder herinnering</span></div>';
-    var th='';openDays.slice(0,6).forEach(function(d){
-      var i=iso(d),c=list.filter(function(b){return b.date===i}).length;
-      th+='<button type="button" class="dtab" data-d="'+i+'" aria-pressed="'+(adminDay===i)+'">'+esc(fShort.format(d).replace('.',''))+'<i>'+c+'</i></button>';
-    });
-    $('dtabs').innerHTML=th;
+    $('stats').innerHTML='<div><b>'+tn+'</b><span>Vandaag</span></div><div><b>'+list.length+'</b><span>Gepland</span></div><div><b>'+eur(rev)+'</b><span>Verwachte omzet</span></div><div><b>'+(list.length-rem)+'</b><span>Zonder herinnering</span></div>';
+    $('dtabs').innerHTML=calHtml(adminMonth,adminDay,'salon');
+    var dc=list.filter(function(b){return b.date===adminDay}).length;
+    $('adminTitle').textContent=fLong.format(fromIso(adminDay))+' \u00b7 '+dc+(dc===1?' afspraak':' afspraken');
     var tl=$('tl'),hrs=(CLOSE-OPEN)/60;
     tl.style.height=(hrs*HOUR)+'px';
     var h='';
@@ -411,7 +463,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
       '<p class="fine">In deze demo wordt er niets echt verstuurd.</p>';
   }
   $('dtabs').addEventListener('click',function(e){
-    var b=e.target.closest('.dtab');if(!b)return;adminDay=b.dataset.d;adminSel=null;renderSalon();
+    var nv=e.target.closest('button[data-nav]');
+    if(nv){adminMonth=new Date(adminMonth.getFullYear(),adminMonth.getMonth()+(+nv.dataset.nav),1);renderSalon();return}
+    var b=e.target.closest('.cd');if(!b||b.disabled)return;adminDay=b.dataset.d;adminSel=null;renderSalon();
   });
   $('tl').addEventListener('click',function(e){
     var b=e.target.closest('.blk');if(!b)return;adminSel=+b.dataset.id;renderSalon();
@@ -471,6 +525,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
     for(var mm=OPEN;mm<CLOSE;mm+=STEP){if(slotOk(cand,mm,sel.svc.min)){free=true;break}}
     if(free){sel.date=cand;break}
   }
+  var sd=fromIso(sel.date);calMonth=new Date(sd.getFullYear(),sd.getMonth(),1);
   renderKlant();renderSalon();renderHerinnering();calc();
   show(location.hash.replace('#','')||'klant');
 })();
